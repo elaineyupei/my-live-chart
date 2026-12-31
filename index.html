@@ -8399,7 +8399,9 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
      命名与顺序来自愿景（首页看全局 → 歌曲看现场生命／主题看每场证据／专辑看解锁历程），
      位置仍在双核心（开拓史＋系数分布）之后：先讲完「是什么、最近发生了什么、哪些歌更可能被唱」，
      再给三条下钻路径；不放在首屏，避免首页退回导航页。 */
+  var _narrBoardReady = false;   /* injectBoard 完成 03 三卡重排后才允许装饰（防 boot 前被 applyUI/renderBoard 早调） */
   function decorateVcards() {
+    if (!_narrBoardReady) return;
     var vc = document.getElementById('vcards');
     if (!vc || !vc.parentNode) return;
     var hans = (lang !== 'hant');
@@ -8408,8 +8410,9 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
       head = document.createElement('div');
       head.id = 'nar8-more-head';
       head.className = 'nar7-sec-eyebrow nar8-more-head';
-      vc.parentNode.insertBefore(head, vc);
     }
+    /* 恒把 03 标题贴回 #vcards 正前方：无论谁先调用、vcards 是否被重排过，标题都不会与三卡分离 */
+    if (head.parentNode !== vc.parentNode || head.nextSibling !== vc) vc.parentNode.insertBefore(head, vc);
     head.className = 'nar7-sec-eyebrow nar8-more-head';
     head.innerHTML = '<span class="n">03</span><span class="t">' + (hans ? '集体回忆' : '集體回憶') + '</span>' +
       '<span class="s">' + (hans ? '每一颗作品「小石头」的详细资料库' : '每一顆作品「小石頭」的詳細資料庫') + '</span>';
@@ -8491,6 +8494,7 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
         if (noteBox && noteBox.parentNode === histSec.parentNode) noteBox.parentNode.insertBefore(vcards, noteBox.nextSibling);
         else histSec.parentNode.insertBefore(vcards, histSec.nextSibling);
       }
+      _narrBoardReady = true;
       decorateVcards();
     }
     applyMiniGuide();
